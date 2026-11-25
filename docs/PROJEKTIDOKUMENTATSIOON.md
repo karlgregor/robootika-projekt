@@ -6,10 +6,14 @@
 
 Töötavad Helteci tekstipäringud USB Serial Monitorist, Wi-Fi ühendus serveriga,
 OLED-vastused, UNO sisseehitatud LED-i juhtimine UART kaudu ja DHT22 temperatuuri
-ning õhuniiskuse edastamine AI-le. Serveril on ka brauseripõhine mikrofoni test.
+ning õhuniiskuse edastamine AI-le. Telefonist saab pärast sisselogimist esitada
+teksti- ja häälepäringuid, jälgida käsu täitmist ning kuulata ElevenLabs häälvastust.
+Kohalik juhtpaneel seadistab UNO D3–D12 digitaalväljundeid ja päringute reegleid.
+Seade kasutab eraldi tokenit ning kontrollib serveri HTTPS-sertifikaati.
 
-Allpool kirjeldatud füüsiline hääljuhtimine, heliväljund, ventilaator ja servo on
-arenduse eesmärgid. Paigaldusjuhendid ja tegelik failistruktuur asuvad
+Allpool kirjeldatud Helteci mikrofon ja kõlar, servo liikumine ning eraldi
+ventilaatori-, kardina- ja unerežiimikäsud on arenduse eesmärgid.
+Paigaldusjuhendid ja tegelik failistruktuur asuvad
 [projekti README-s](../README.md). Kasutusel olev andur on DHT22; BME280 oli
 esialgne valik.
 
@@ -22,6 +26,7 @@ Seade sarnaneb oma tööpõhimõttelt Google Home'i või Amazon Alexa assistendi
 Erinevalt tavapärasest häälkäsklustega juhitavast süsteemist ei pea kasutaja ütlema täpselt etteantud käsklusi. Tehisintellekt suudab tõlgendada erinevalt sõnastatud lauseid ning otsustada, millist tegevust kasutaja soovib.
 
 Näiteks:
+
 - „Pane tuli põlema.” → LED lülitub sisse.
 - „Siin on liiga pime.” → Süsteem lülitab valgustuse sisse.
 - „Lülita ventilaator sisse.” → Ventilaator käivitub.
@@ -32,7 +37,8 @@ Näiteks:
 
 Prototüüp on kavandatud ühe füüsilise seadmena, mis sisaldab mikrofoni, kõlarit, mikrokontrollereid ja juhitavaid elektroonikakomponente.
 
-Kõne töötlemiseks kasutatakse Wi-Fi kaudu ühendatud serverit ja Groq tehisintellekti API-t.
+Kõne töötlemiseks kasutatakse Wi-Fi kaudu ühendatud serverit ja Groq Whisperit.
+Teksti tõlgendamiseks saab kasutada Groqi või seadistatud eraldi AI-teenust.
 
 ## 2. Sisendite loetelu
 
@@ -40,7 +46,7 @@ Süsteem kasutab järgmisi sisendeid:
 
 - **Häälkäsklused → INMP441 mikrofon.** Mikrofon salvestab kasutaja kõne, mis edastatakse ESP32 kaudu serverile töötlemiseks.
 - **Kõne aktiveerimise nupp → digitaalne sisend ESP32-l.** Nupu vajutamisel alustab seade kõne salvestamist.
-- **Temperatuur ja õhuniiskus → BME280 andur.** Arduino loeb anduri väärtusi, mida saab kasutajale häälvastusena edastada.
+- **Temperatuur ja õhuniiskus → DHT22 andur.** Arduino loeb anduri väärtusi, mida saab kasutajale häälvastusena edastada.
 - **Tehisintellekti juhtimiskäsud → Wi-Fi ühendus.** ESP32 võtab serverilt vastu töödeldud ja kontrollitud käsud ning edastab need vajaduse korral Arduino kontrollerile.
 - **Arduino tagasiside → UART-ühendus.** ESP32 saab Arduino kontrollerilt teavet käskluste täitmise kohta.
 
@@ -87,7 +93,8 @@ Süsteemil on järgmised väljundid:
 - Kui käsk puudutab juba soovitud olekus olevat seadet, ei pea süsteem sama tegevust uuesti sooritama.
 - Kui servomootor jõuab määratud lõppasendisse, ei tohi süsteem seda üle lubatud liikumisulatuse juhtida.
 
-**Täpsustamisel:** Häälkäskluste toetatud keeled, servomootori lõppasendid, ventilaatori kiiruse juhtimine ning süsteemi lubatud reageerimisaeg.
+Toetatud keeled on eesti ja inglise keel. **Täpsustamisel:** servomootori
+lõppasendid, ventilaatori kiiruse juhtimine ning süsteemi lubatud reageerimisaeg.
 
 ## 5. Süsteemi füüsiliste komponentide loetelu
 
@@ -113,11 +120,13 @@ Süsteemil on järgmised väljundid:
 **Komponentide lõplik valik ei ole veel kinnitatud.** Enne tellimist tuleb kontrollida nende omavahelist ühilduvust ja toitevajadusi.
 
 Tarkvaraliselt kasutatakse:
+
 - Arduino IDE või PlatformIO – mikrokontrollerite programmeerimine.
 - Node.js ja TypeScript – serveripoolne juhtimisloogika.
-- Groq Whisper – kõne tekstiks teisendamine.
-- Groq LLM – kasutaja kavatsuse tõlgendamine.
-- Tekst-kõneks lahendus – häälvastuste genereerimine.
+- Groq Whisper ja valikuline Qwen varuteenus – kõne tekstiks teisendamine.
+- Groq või seadistatud eraldi keelemudel – kasutaja kavatsuse tõlgendamine.
+- Open-Meteo – praegune välisilm ja ilmaprognoos.
+- ElevenLabs – häälvastuste genereerimine telefonis.
 
 ## 6. Ühendusskeem
 
@@ -133,19 +142,20 @@ Süsteem koosneb kahest mikrokontrollerist, mis paiknevad ühes korpuses.
 - Wi-Fi → ühendus Node.js-i serveriga.
 - UART TX/RX → Arduino UNO R4 WiFi, vajaduse korral läbi loogikataseme muunduri.
 
-**Arduino UNO R4 WiFi ühendused (esialgne):**
+**Arduino UNO R4 WiFi praegused ühendused:**
 
-- LED 1 → digitaalviik D8 läbi 220Ω takisti.
-- LED 2 → digitaalviik D7 läbi 220Ω takisti.
-- Servomootori juhtsignaal → digitaalviik D9.
-- BME280 SDA → Arduino SDA.
-- BME280 SCL → Arduino SCL.
-- Ventilaatori MOSFET-draiveri juhtsisend → sobiv vaba digitaalviik.
+- Sisseehitatud LED → D13 (`LED_BUILTIN`).
+- DHT22 DATA → D2, VCC → 5 V ja GND → ühine maa; DATA ja VCC vahel 10 kΩ takisti.
+- Valikulised sisse- ja väljalülitatavad väljundid → juhtpaneelis määratud D3–D12.
 - UART RX1 (D0) → ESP32 TX.
 - UART TX1 (D1) → ESP32 RX läbi pingetaseme muunduri.
 - GND → ühine maa kõigi omavahel ühendatud komponentide jaoks.
 
-**Oluline:** Helteci I²S viigud on veel määramata. Praegune UART kasutab TX GPIO4 ja RX GPIO5. Enne skeemi koostamist tuleb kontrollida konkreetse plaadi vabade GPIO-de olemasolu. Mootorite ja kõlari toide tuleb dimensioneerida nende voolutarbimise järgi.
+Helteci I²S viigud ning tulevase servo ja ventilaatori ühendused on veel määramata.
+Praegune UART kasutab TX GPIO4 ja RX GPIO5 ning mõlemas suunas loogikataseme
+muundurit. Enne skeemi koostamist tuleb kontrollida konkreetse plaadi vabade
+GPIO-de olemasolu. Mootorite ja kõlari toide tuleb dimensioneerida nende
+voolutarbimise järgi.
 
 Lõplik ühendusskeem koostatakse pärast komponentide kinnitamist ning salvestatakse faili `src/hardware/wiring-diagram.png`.
 

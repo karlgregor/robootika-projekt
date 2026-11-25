@@ -38,7 +38,7 @@ describe("request-scoped sensor readings", () => {
     expect(messages[0].content).toContain("return ANSWER with command NONE");
     expect(messages[1].content).toBe("Temperature?");
     await ai.interpret("Temperature?");
-    expect(create.mock.calls[1]![0].messages[0].content).toContain("No current sensor snapshot");
-    expect(create.mock.calls[1]![0].messages[0].content).not.toContain(JSON.stringify(snapshot));
+    expect(create.mock.calls[2]![0].messages[0].content).toContain("No current sensor snapshot");
+    expect(create.mock.calls[2]![0].messages[0].content).not.toContain(JSON.stringify(snapshot));
   });
 });

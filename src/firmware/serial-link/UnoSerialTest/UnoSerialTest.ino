@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <string.h>
+#include <stdio.h>
 #include <DHT.h>
 constexpr unsigned long LINK_BAUD = 9600;
 DHT sensor(2, DHT22);
@@ -8,7 +9,9 @@ uint32_t lastSample = 0;
 float temperatureC = NAN;
 float humidityPercent = NAN;
 bool sensorValid = false;
-char command[32];
+char command[64];
+unsigned int outputMask = 0;
+unsigned int activeLowMask = 0;
 size_t commandLength = 0;
 bool discardLine = false;
 
@@ -27,6 +30,33 @@ void handleCommand() {
       Serial1.print(' ');
       Serial1.println(millis() - lastSample);
     }
+    return;
+  }
+  if (strncmp(command, "OUTPUT ", 7) == 0) {
+    unsigned int mask, low, pin, on;
+    char extra;
+    // D0/D1: UART, D2: DHT22, D13: legacy LED. Reject the entire line before writes.
+    if (sscanf(command, "OUTPUT %u %u %u %u %c", &mask, &low, &pin, &on, &extra) != 4 ||
+        (mask & ~0x1FF8u) || (low & ~mask) || on > 1 || (pin == 0 ? on != 0 : (pin < 3 || pin > 12 || !(mask & (1u << pin))))) {
+      Serial1.println("ERR INVALID_OUTPUT");
+      return;
+    }
+    for (unsigned int p = 3; p <= 12; ++p) {
+      const unsigned int bit = 1u << p;
+      if ((outputMask & bit) && (!(mask & bit) || ((low ^ activeLowMask) & bit))) {
+        digitalWrite(p, (activeLowMask & bit) ? HIGH : LOW);
+        pinMode(p, INPUT);
+      }
+      if ((mask & bit) && (!(outputMask & bit) || ((low ^ activeLowMask) & bit))) {
+        digitalWrite(p, (low & bit) ? HIGH : LOW);
+        pinMode(p, OUTPUT);
+      }
+    }
+    outputMask = mask;
+    activeLowMask = low;
+    if (pin != 0) digitalWrite(pin, (on != ((low & (1u << pin)) != 0)) ? HIGH : LOW);
+    Serial1.print("OK ");
+    Serial1.println(command);
     return;
   }
   if (strcmp(command, "LIGHT_ON") == 0) {

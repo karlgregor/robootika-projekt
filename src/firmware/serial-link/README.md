@@ -1,7 +1,8 @@
 # Heltec ↔ UNO R4 WiFi serial test
 
 This standalone test checks both UART directions before adding API-controlled
-actuators. The Heltec diagnostic needs no Wi-Fi or credentials; the UNO controller requires the DHT libraries listed below. Uploading temporarily
+actuators. The Heltec diagnostic needs no Wi-Fi or credentials; the UNO controller
+requires the DHT libraries listed below. Uploading temporarily
 replaces the Heltec API program; re-upload that sketch to restore it. The OLED is
 not used in this test. Feedback is through USB Serial and the UNO's built-in L LED.
 
@@ -32,7 +33,8 @@ a Heltec GPIO. Power each board through its own USB connection; do not tie their
 2. Open `HeltecSerialTest/HeltecSerialTest.ino`. Select **Heltec WiFi Kit 32 (V3)**
    from **esp32 by Espressif Systems** (2.0.17 matches the build environment).
    Select the Heltec's CP2102 COM port and Upload. Keep USB CDC On Boot disabled
-   if that option appears. The UNO sketch needs Adafruit DHT sensor library 1.4.6 and its Unified Sensor dependency.
+   if that option appears. The UNO sketch needs Adafruit DHT sensor library 1.4.6
+   and its Unified Sensor dependency.
 3. Open the Heltec's Serial Monitor at **115200 baud**, tap RESET and wait for
    startup to finish. Press BOOT briefly; do not hold it while resetting.
 4. The UNO's small built-in **L LED** should light. The Heltec monitor should show:
@@ -68,7 +70,8 @@ pio run -d src/firmware/serial-link
 After both commands and acknowledgements work, upload the
 [API sketch](../heltec-api/README.md#api--uno-light-control) to the Heltec and keep
 `UnoSerialTest` on the UNO. The API sketch forwards LIGHT_ON/LIGHT_OFF and waits for
-a matching acknowledgement. These standalone tests do not call the API. Keep other actuators disconnected until
+a matching acknowledgement. These standalone tests do not call the API. Keep
+other actuators disconnected until
 each output and its power supply have been tested separately.
 
 ## Integrated DHT22 controller
@@ -78,3 +81,12 @@ sensor library by Adafruit 1.4.6** and **Adafruit Unified Sensor** before upload
 The original LIGHT_ON/LIGHT_OFF protocol remains usable without a sensor. GET_STATS
 returns a current reading or ERR SENSOR_UNAVAILABLE. See the [API guide](../heltec-api/README.md#dht22-readings-for-ai)
 for sensor wiring and AI integration.
+
+## Configured outputs
+
+The UNO controller also accepts the `OUTPUT` protocol for devices configured
+in the server's local admin panel. D3–D12 are available; D0/D1 are reserved for
+UART, D2 for DHT22 and D13 for the built-in LED. The Heltec diagnostic only tests
+LIGHT_ON/LIGHT_OFF; use the current API firmware for configured devices.
+See [the server guide](../../server/README.md#configurable-onoff-devices) for
+output assignment and configuration acknowledgements.

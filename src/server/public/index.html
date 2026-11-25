@@ -26,8 +26,8 @@
       <section class="intro">
         <a href="/admin" style="color:var(--acid)">Command rules, settings &amp; logs →</a>
         <p>
-          Test the same Groq pipeline the ESP32 will use. Type a request or record
-          a short voice message in Estonian or English.
+          Control the connected ESP32 and UNO. Type a request or record
+          a short voice message in Estonian or English. Light commands operate the UNO LED; other outputs are not implemented yet.
         </p>
       </section>
 
@@ -111,10 +111,20 @@
               <dd><code id="result-command"></code></dd>
             </div>
             <div class="reply-row">
+              <dt>Execution</dt>
+              <dd id="result-execution">No hardware action requested.</dd>
+            </div>
+            <div class="reply-row">
               <dt>Assistant</dt>
               <dd id="result-reply"></dd>
             </div>
           </dl>
+          <section class="speech-controls" aria-label="Spoken reply">
+            <label class="speech-auto"><input id="speech-auto" type="checkbox" checked /> Speak replies automatically</label>
+            <button id="play-reply" type="button" disabled>Play reply</button>
+            <p id="speech-status" role="status">Spoken replies use an AI-generated voice.</p>
+            <audio id="reply-audio" controls preload="none" aria-label="Spoken assistant reply" hidden></audio>
+          </section>
         </div>
         <div class="result-error" id="result-error" hidden>
           <span>Request failed</span>
@@ -123,6 +133,7 @@
       </section>
 
       <footer>
+        <button id="sign-out" type="button">Sign out</button>
         <span>Fastify</span><i></i><span>Groq Whisper</span><i></i><span>Structured output</span>
       </footer>
     </main>

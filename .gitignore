@@ -6,6 +6,8 @@ secrets.h
 *.pem
 *.key
 .DS_Store
+src/firmware/heltec-api/HeltecApiTest/DeviceAuth.h
+src/firmware/heltec-api/HeltecApiTest/DeviceTrust.h
 
 # Generated firmware and dependencies
 .pio/

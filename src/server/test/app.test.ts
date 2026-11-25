@@ -55,6 +55,7 @@ describe("server", () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
       transcript: "Siin on liiga pime",
+      inputLanguage: "et",
       kind: "DEVICE_COMMAND",
       command: "LIGHT_ON",
       replyText: "Panen tule põlema.",
@@ -101,6 +102,7 @@ describe("server", () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
       transcript: "Pane tuli põlema",
+      inputLanguage: "et",
       kind: "DEVICE_COMMAND",
       command: "LIGHT_ON",
       replyText: "Panen tule põlema.",

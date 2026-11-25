@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in · Kodu Assistant</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="shell login-shell">
+    <h1>Kodu Assistant</h1>
+    <section class="panel">
+      <h2>Sign in to control your device</h2>
+      <p>Use your phone control password to send requests and view replies.</p>
+      <form id="login-form">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required minlength="16" maxlength="200" />
+        <p id="login-error" role="alert" hidden></p>
+        <button class="primary-button" type="submit">Sign in</button>
+      </form>
+    </section>
+  </main>
+  <script src="/login.js" type="module"></script>
+</body>
+</html>

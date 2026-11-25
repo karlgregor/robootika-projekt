@@ -14,6 +14,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -208,7 +209,7 @@ dl { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 1px; overflow: hidd
 dl > div { padding: 15px; background: #0e1511; }
 .reply-row { grid-column: 1 / -1; }
 dt { margin-bottom: 7px; color: var(--muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-dd { margin: 0; line-height: 1.45; }
+dd { margin: 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.45; }
 code { color: var(--acid); font-size: 0.84rem; }
 .result-error { min-height: 156px; padding: 30px; border: 1px solid rgba(255, 122, 104, 0.35); border-radius: 12px; color: var(--danger); }
 .result-error span { font-weight: 800; }
@@ -232,3 +233,25 @@ footer i { width: 3px; height: 3px; border-radius: 50%; background: var(--acid-d
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.login-shell { max-width: 480px; padding-top: 64px; }
+.login-shell h1 { font-size: 2rem; }
+.login-shell .panel { margin-top: 28px; min-height: 0; }
+.login-shell p { color: var(--muted); line-height: 1.5; }
+.login-shell input { width: 100%; margin: 8px 0 20px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+.login-shell input:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+.login-shell #login-error { color: var(--danger); }
+#sign-out { min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font: 600 0.875rem ui-sans-serif, system-ui, sans-serif; }
+#sign-out:hover { color: var(--text); border-color: var(--muted); }
+#sign-out:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+
+.speech-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.speech-controls label { margin: 0; font-size: 0.875rem; color: var(--text); }
+.speech-controls select, .speech-controls button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); color: var(--text); font: inherit; }
+.speech-controls button:hover:not(:disabled) { border-color: var(--acid); }
+.speech-controls button:disabled { opacity: 0.55; cursor: default; }
+.speech-controls :focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+.speech-controls .speech-auto { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+.speech-auto input { width: 18px; height: 18px; accent-color: var(--acid); }
+.speech-controls p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+.speech-controls audio { width: 100%; }
